@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pagueveloz-postgres
+    environment:
+      POSTGRES_DB: pagueveloz
+      POSTGRES_USER: pagueveloz
+      POSTGRES_PASSWORD: pagueveloz123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - pagueveloz-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pagueveloz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pagueveloz-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=pagueveloz;Username=pagueveloz;Password=pagueveloz123
+      - JwtSettings__SecretKey=PagueVelozSuperSecretKeyForJWTTokenGeneration2024!
+      - JwtSettings__Issuer=PagueVeloz
+      - JwtSettings__Audience=PagueVelozApi
+      - JwtSettings__ExpirationInMinutes=1440
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pagueveloz-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  pagueveloz-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

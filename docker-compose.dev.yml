@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pagueveloz-postgres-dev
+    environment:
+      POSTGRES_DB: pagueveloz_dev
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - pagueveloz-dev-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pagueveloz-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@pagueveloz.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - pagueveloz-dev-network
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    container_name: pagueveloz-api-dev
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=pagueveloz_dev;Username=dev;Password=dev123
+      - JwtSettings__SecretKey=DevSecretKeyForJWTTokenGeneration2024!
+      - JwtSettings__Issuer=PagueVeloz
+      - JwtSettings__Audience=PagueVelozApi
+      - JwtSettings__ExpirationInMinutes=60
+    ports:
+      - "5001:8080"
+    volumes:
+      - .:/src
+      - /src/src/PagueVeloz.WebApi/bin
+      - /src/src/PagueVeloz.WebApi/obj
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pagueveloz-dev-network
+    restart: unless-stopped
+    command: dotnet watch run --project /src/src/PagueVeloz.WebApi/PagueVeloz.WebApi.csproj
+
+networks:
+  pagueveloz-dev-network:
+    driver: bridge
+
+volumes:
+  postgres_dev_data:
+    driver: local

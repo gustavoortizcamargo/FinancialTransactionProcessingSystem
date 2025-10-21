@@ -1,0 +1,374 @@
+{
+  "info": {
+    "name": "PagueVeloz API",
+    "description": "Coleção completa de testes para a API PagueVeloz",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"João Silva\",\n  \"email\": \"joao@example.com\",\n  \"password\": \"Senha@123\",\n  \"initialBalance\": 100000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"joao@example.com\",\n  \"password\": \"Senha@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{userId}}\",\n  \"name\": \"João Silva Atualizado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Accounts",
+      "item": [
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountId\": \"ACC-JOAO-001\",\n  \"customerId\": \"{{userId}}\",\n  \"creditLimit\": 50000,\n  \"currency\": \"BRL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts"]
+            }
+          }
+        },
+        {
+          "name": "Get Account by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "{{accountId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Operations",
+      "item": [
+        {
+          "name": "Credit (Deposit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"credit\",\n  \"account_id\": \"{{accountId}}\",\n  \"amount\": 500000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"DEPOSIT-001\",\n  \"metadata\": {\n    \"description\": \"Depósito de salário\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        },
+        {
+          "name": "Debit (Payment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"debit\",\n  \"account_id\": \"{{accountId}}\",\n  \"amount\": 35000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"PAYMENT-001\",\n  \"metadata\": {\n    \"description\": \"Pagamento de conta\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        },
+        {
+          "name": "Reserve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"reserve\",\n  \"account_id\": \"{{accountId}}\",\n  \"amount\": 15000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"RESERVE-001\",\n  \"metadata\": {\n    \"description\": \"Reserva para hotel\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        },
+        {
+          "name": "Capture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"capture\",\n  \"account_id\": \"{{accountId}}\",\n  \"amount\": 15000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"CAPTURE-001\",\n  \"original_transaction_id\": \"RESERVE-001\",\n  \"metadata\": {\n    \"description\": \"Captura de reserva\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        },
+        {
+          "name": "Reversal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"reversal\",\n  \"account_id\": \"{{accountId}}\",\n  \"amount\": 35000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"REVERSAL-001\",\n  \"original_transaction_id\": \"PAYMENT-001\",\n  \"metadata\": {\n    \"description\": \"Estorno de pagamento\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        },
+        {
+          "name": "Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation\": \"transfer\",\n  \"account_id\": \"{{accountId}}\",\n  \"target_account_id\": \"ACC-MARIA-001\",\n  \"amount\": 50000,\n  \"currency\": \"BRL\",\n  \"reference_id\": \"TRANSFER-001\",\n  \"metadata\": {\n    \"description\": \"Transferência entre contas\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Batch Operations",
+      "item": [
+        {
+          "name": "Process Batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"operation\": \"credit\",\n    \"account_id\": \"{{accountId}}\",\n    \"amount\": 500000,\n    \"currency\": \"BRL\",\n    \"reference_id\": \"BATCH-CREDIT-001\"\n  },\n  {\n    \"operation\": \"debit\",\n    \"account_id\": \"{{accountId}}\",\n    \"amount\": 150000,\n    \"currency\": \"BRL\",\n    \"reference_id\": \"BATCH-DEBIT-001\"\n  }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/operations/batch",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "accounts", "operations", "batch"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Health Check",
+      "item": [
+        {
+          "name": "Check Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5189",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "SEU-TOKEN-AQUI",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "SEU-USER-ID-AQUI",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "ACC-JOAO-001",
+      "type": "string"
+    }
+  ]
+}
